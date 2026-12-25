@@ -1,0 +1,12 @@
+{
+  "name": "Sesimi Duyan Var mı?",
+  "short_name": "Sesimi Duyan",
+  "description": "Deprem için internetsiz çalışan sesli işaret aracı",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Deprem için internetsiz çalışan işaret aracı. Enkazdaki telefon kodlu düdük çalar, dışarıdaki telefon gürültünün içinden ayıklar.">
+<title>Sesimi Duyan Var mı?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <h1>Sesimi Duyan Var mı?</h1>
+  <p id="offline">Bu sayfayı internet varken bir kez aç; sonra internetsiz de çalışır.</p>
+</header>
+<nav aria-label="Bölümler"><button type="button" data-go="ver" aria-pressed="true">İşaret ver</button><button type="button" data-go="dinle" aria-pressed="false">Dinle</button><button type="button" data-go="hazir" aria-pressed="false">Hazırlan</button></nav>
+<main>
+  <section id="ver">
+    <h2>Enkazdaysan, sıkıştıysan</h2>
+    <p>Telefonun 10 saniyede bir düdük gibi öter. Sen dinlen, telefon seslensin.</p>
+    <fieldset><legend>Kaç kişisiniz?</legend><div class="pick" id="people"><label><input type="radio" name="people" value="1" checked><span>1</span></label><label><input type="radio" name="people" value="2"><span>2</span></label><label><input type="radio" name="people" value="3"><span>3</span></label><label><input type="radio" name="people" value="4"><span>4+</span></label></div></fieldset>
+    <fieldset><legend>Durum</legend><div class="pick" id="state"><label><input type="radio" name="state" value="0" checked><span>Yaralı yok</span></label><label><input type="radio" name="state" value="1"><span>Yaralı var</span></label><label><input type="radio" name="state" value="2"><span>Ağır</span></label></div></fieldset>
+    <button id="send" class="big" type="button">İşareti başlat</button>
+    <p id="send-err" class="err" role="alert"></p>
+    <ul class="tips">
+      <li>Önce <a href="tel:112">112</a>'yi aramayı ya da SMS atmayı dene.</li>
+      <li>Sesi sonuna kadar aç, sessiz modu kapat, hoparlörün önünü kapatma.</li>
+      <li>Sürekli bağırarak yorulma. Ekip sesi duyduğunda seslen, borulara ya da duvara vur.</li>
+      <li>Kibrit, çakmak yakma.</li>
+    </ul>
+  </section>
+
+  <section id="dinle" hidden>
+    <h2>Arıyorsan</h2>
+    <p>Telefonu yüzeye yaklaştır, çevreyi susturun, en az 60 saniye bekle. İşaret sesi duyamayacağın kadar zayıf olsa da birikerek ortaya çıkar.</p>
+    <button id="listen" class="big" type="button">Dinlemeye başla</button>
+    <p id="listen-err" class="err" role="alert"></p>
+    <div id="rx" hidden>
+      <div id="result" class="result" role="status"><strong id="r-title">Dinliyorum</strong><span id="r-sub"></span></div>
+      <canvas id="fold" width="1000" height="150" role="img" aria-label="10 saniyelik periyotta biriken işaret"></canvas>
+      <p class="soft">Bir satır 10 saniye. İşaret varsa her satırda aynı yerde yan yana çizgiler belirir.</p>
+      <p id="meter"></p>
+      <button id="mark" type="button">Bu noktayı kaydet, yeni noktaya geç</button>
+      <ol id="spots"></ol>
+    </div>
+    <p class="warn"><strong>İşaret duymamak, orada kimse yok demek değildir.</strong> Telefonu olmayan ya da pili biten biri işaret veremez. Hasarlı binaya ve enkaza girme; duyduğunu 112'ye ve ekiplere bildir.</p>
+  </section>
+
+  <section id="hazir" hidden>
+    <h2>Bugün hazırlan</h2>
+    <h3>Aile planı</h3>
+    <p>Yalnızca bu telefonda saklanır, internetsiz açılır.</p>
+    <form id="plan">
+      <label>Buluşma noktası (mahalle)<input name="yer1" maxlength="120" autocomplete="off"></label>
+      <label>Yedek buluşma noktası (uzak)<input name="yer2" maxlength="120" autocomplete="off"></label>
+      <label>Şehir dışı irtibat kişisi ve telefonu<input name="kisi" maxlength="120" autocomplete="off"></label>
+      <label>Kan grubu, ilaç, alerji<textarea name="saglik" maxlength="300" rows="2"></textarea></label>
+      <label>Ev: gaz, su ve elektrik vanaları nerede?<textarea name="vana" maxlength="300" rows="2"></textarea></label>
+      <p id="plan-msg" class="soft" role="status"></p>
+    </form>
+    <h3>Afet çantası <span id="bag-n"></span></h3>
+    <ul id="bag"></ul>
+    <h3>Birlikte prova yapın</h3>
+    <p>İki telefon alın. Biri kapalı bir odada, battaniye altında işaret versin; diğeri kapının dışında dinlesin. Afet günü ilk kez denemeyin.</p>
+    <h3>Sarsıntı sırasında</h3>
+    <p><strong>Çök, kapan, tutun.</strong> Sarsıntı durana kadar olduğun yerde kal. Balkona çıkma, asansöre binme, merdivene koşma. Ayrıntılar için AFAD'ın yayınlarına bak.</p>
+    <button id="wipe" type="button">Bu telefondaki bilgileri sil</button>
+  </section>
+</main>
+
+<div id="tx" hidden>
+  <p id="tx-title">İşaret veriliyor</p>
+  <p id="tx-info"></p>
+  <p id="tx-time"></p>
+  <button id="stop" type="button">Durdurmak için 2 saniye basılı tut</button>
+</div>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
